@@ -12,156 +12,215 @@ h1{font-size:34px;animation:pop 1s ease}@keyframes pop{0%{transform:scale(.6);op
 button,select{background:#2563eb;color:#fff;border:0;padding:12px 20px;border-radius:10px;margin:6px;cursor:pointer;font-size:16px}
 .opt{display:block;width:92%;max-width:520px;margin:10px auto;background:#334155}
 .hidden{display:none}.box{max-width:720px;margin:auto;background:#1e293bcc;padding:22px;border-radius:16px;text-align:left}
-.box h2,.box h3{text-align:center}a{color:#93c5fd}
+.box h2,.box h3{text-align:center}
 .bar{height:22px;border-radius:8px;margin:6px 0;padding-left:8px;line-height:22px;font-size:14px}
 .circle{width:150px;height:150px;border-radius:50%;margin:15px auto;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:bold}
 footer{margin-top:30px;color:#cbd5e1}
+#popup{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(.5);background:#1e293b;padding:30px 45px;border-radius:20px;font-size:34px;font-weight:bold;opacity:0;pointer-events:none;transition:.25s;z-index:99;box-shadow:0 10px 40px #0008}
+#popup.show{opacity:1;transform:translate(-50%,-50%) scale(1.1)}
 </style></head><body>
-
-<select id="lang" onchange="setLang(this.value)">
-<option value="en">English</option><option value="hi">हिंदी</option>
-</select>
-
+<select id="lang" onchange="setLang(this.value)"><option value="en">English</option><option value="hi">हिंदी</option></select>
 <h1 id="title">📚 Class 10 Test 🤖</h1>
-
+<div id="popup"></div>
 <div id="home"><div class="grid">
 <div class="card" onclick="show('testHome')"><h2>🤖</h2><h3 data-t="test">Test With Bot</h3></div>
 <div class="card" onclick="openAnalysis()"><h2>📊</h2><h3 data-t="weekly">Weekly Analysis</h3></div>
 </div></div>
-
 <div id="analysis" class="hidden box"></div>
-
 <div id="testHome" class="hidden"><h2 data-t="test">Test With Bot</h2>
 <button onclick="startSetup('simple')" data-t="simpleTest">Simple Test</button>
-<button onclick="startSetup('practice')" data-t="practice">Practice Mode ⚡</button><br>
+<button onclick="startSetup('challenge')" data-t="challenge">AI Challenge ⚡</button>
+<button onclick="startSetup('subject')" data-t="subjectTest">Subject Test</button><br>
 <button onclick="show('home')" data-t="back">Back</button></div>
-
 <div id="setup" class="hidden box"><h2 id="setupTitle"></h2><div id="setupBody" style="text-align:center"></div><div style="text-align:center"><button onclick="show('testHome')" data-t="back">Back</button></div></div>
 <div id="quiz" class="hidden box"><h3 id="timer"></h3><h3 id="qno"></h3><p id="ques" style="font-size:19px"></p><div id="opts"></div></div>
 <div id="result" class="hidden box"></div>
-
 <footer>Developed by Sagar Chauhan</footer>
-
 <script>
 const T={
-en:{title:"📚 Class 10 Test 🤖",test:"Test With Bot",weekly:"Weekly Analysis",back:"Back",simpleTest:"Simple Test",practice:"Practice Mode ⚡",difficulty:"Choose Difficulty",subject:"Choose Subject",time:"Time for each question?",result:"Result",weak:"Weak Area Analysis",repeat:"Repeat Practice",again:"Take Test Again",home:"Home",question:"Question",second:"Second",minute:"Minute",sec:"sec",score:"Score",correct:"Correct",wrong:"Wrong",timeout:"Time-out",qTime:"Question-wise Time",allCorrect:"All correct 🔥",noWrong:"No wrong questions 🔥",subjectLabel:"Subject",chapter:"Chapter",book:"Book to Open",revise:"How to Revise",loading:"Loading...",testsWeek:"Tests this week",avg:"Average Score",improve:"Improvement",firstTest:"First Test",lastTest:"Last Test",subjectWise:"Subject-wise Analysis",weakChapters:"Weak Chapters",repeated:"Repeated Questions",noData:"No test given yet. Give a test first.",diff:{simple:"Simple",common:"Common",hard:"Hard",extremely:"Extremely Hard"},subjects:{Math:"Math",Science:"Science",English:"English",Hindi:"Hindi",Sanskrit:"Sanskrit",SST:"SST",HomeScience:"Home Science"}},
-hi:{title:"📚 कक्षा 10 टेस्ट 🤖",test:"बॉट के साथ टेस्ट",weekly:"साप्ताहिक विश्लेषण",back:"वापस",simpleTest:"साधारण टेस्ट",practice:"अभ्यास मोड ⚡",difficulty:"कठिनाई चुनो",subject:"विषय चुनो",time:"हर प्रश्न के लिए समय?",result:"परिणाम",weak:"कमज़ोर अध्याय का विश्लेषण",repeat:"फिर अभ्यास करो",again:"फिर टेस्ट दो",home:"होम",question:"प्रश्न",second:"सेकंड",minute:"मिनट",sec:"सेकंड",score:"स्कोर",correct:"सही",wrong:"गलत",timeout:"समय समाप्त",qTime:"प्रश्न अनुसार समय",allCorrect:"सभी सही 🔥",noWrong:"कोई गलत प्रश्न नहीं 🔥",subjectLabel:"विषय",chapter:"अध्याय",book:"कौन सी किताब खोलो",revise:"कैसे दोहराओ",loading:"लोड हो रहा है...",testsWeek:"इस हफ्ते के टेस्ट",avg:"औसत स्कोर",improve:"सुधार",firstTest:"पहला टेस्ट",lastTest:"आखिरी टेस्ट",subjectWise:"विषय अनुसार विश्लेषण",weakChapters:"कमज़ोर अध्याय",repeated:"दोहराए गए प्रश्न",noData:"अभी कोई टेस्ट नहीं दिया। पहले एक टेस्ट दो।",diff:{simple:"आसान",common:"सामान्य",hard:"कठिन",extremely:"बहुत कठिन"},subjects:{Math:"गणित",Science:"विज्ञान",English:"अंग्रेज़ी",Hindi:"हिंदी",Sanskrit:"संस्कृत",SST:"सामाजिक विज्ञान",HomeScience:"गृह विज्ञान"}}
+en:{title:"📚 Class 10 Test 🤖",test:"Test With Bot",weekly:"Weekly Analysis",back:"Back",simpleTest:"Simple Test",challenge:"AI Challenge ⚡",subjectTest:"Subject Test",subject:"Choose Subject",part:"Choose Part",time:"Time for each question?",result:"Result",weak:"Weak Area Analysis",repeat:"Repeat Practice",again:"Take Test Again",home:"Home",question:"Question",second:"Second",minute:"Minute",sec:"sec",score:"Score",correct:"Correct",wrong:"Wrong",timeout:"Time-out",qTime:"Question-wise Time",allCorrect:"All correct 🔥",noWrong:"No wrong questions 🔥",loading:"Loading...",testsWeek:"Tests this week",avg:"Average Score",improve:"Improvement",firstTest:"First Test",lastTest:"Last Test",subjectWise:"Subject-wise Analysis",weakChapters:"Weak Chapters",repeated:"Repeated Questions",noData:"No test given yet. Give a test first.",allParts:"All Parts",subjects:{Math:"Math",Science:"Science",English:"English",Hindi:"Hindi",Sanskrit:"Sanskrit",SST:"SST",HomeScience:"Home Science"}},
+hi:{title:"📚 कक्षा 10 टेस्ट 🤖",test:"बॉट के साथ टेस्ट",weekly:"साप्ताहिक विश्लेषण",back:"वापस",simpleTest:"साधारण टेस्ट",challenge:"AI चुनौती ⚡",subjectTest:"विषय टेस्ट",subject:"विषय चुनो",part:"भाग चुनो",time:"हर प्रश्न के लिए समय?",result:"परिणाम",weak:"कमज़ोर अध्याय का विश्लेषण",repeat:"फिर अभ्यास करो",again:"फिर टेस्ट दो",home:"होम",question:"प्रश्न",second:"सेकंड",minute:"मिनट",sec:"सेकंड",score:"स्कोर",correct:"सही",wrong:"गलत",timeout:"समय समाप्त",qTime:"प्रश्न अनुसार समय",allCorrect:"सभी सही 🔥",noWrong:"कोई गलत प्रश्न नहीं 🔥",loading:"लोड हो रहा है...",testsWeek:"इस हफ्ते के टेस्ट",avg:"औसत स्कोर",improve:"सुधार",firstTest:"पहला टेस्ट",lastTest:"आखिरी टेस्ट",subjectWise:"विषय अनुसार विश्लेषण",weakChapters:"कमज़ोर अध्याय",repeated:"दोहराए गए प्रश्न",noData:"अभी कोई टेस्ट नहीं दिया। पहले एक टेस्ट दो।",allParts:"सभी भाग",subjects:{Math:"गणित",Science:"विज्ञान",English:"अंग्रेज़ी",Hindi:"हिंदी",Sanskrit:"संस्कृत",SST:"सामाजिक विज्ञान",HomeScience:"गृह विज्ञान"}}
 };
 let lang='en';
 function setLang(l){lang=l;document.getElementById('title').innerText=T[l].title;document.querySelectorAll('[data-t]').forEach(e=>e.innerText=T[l][e.dataset.t])}
-
 function show(id){['home','analysis','testHome','setup','quiz','result'].forEach(x=>document.getElementById(x).classList.add('hidden'));document.getElementById(id).classList.remove('hidden')}
-
-// Auto Translate: question sirf English me likho, Hindi apne aap hoga
 let trCache=JSON.parse(localStorage.getItem('trCache')||'{}');
 async function tr(text,subject){
-if(lang=='en'||subject=='English'||!text||/^[0-9\s\.\+\-\x\/\=\(\)\%\°√,]+$/.test(text))return text;
+if(lang=='en'||subject=='English'||subject=='Hindi'||subject=='Sanskrit'||!text||/^[0-9\s\.\+\-\x\/\=\(\)\%\°√,]+$/.test(text))return text;
 if(trCache[text])return trCache[text];
-try{
-let r=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(text)+'&langpair=en|hi');
-let d=await r.json();let out=d.responseData.translatedText||text;
-trCache[text]=out;localStorage.setItem('trCache',JSON.stringify(trCache));return out;
-}catch(e){return text}
+try{let r=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(text)+'&langpair=en|hi');let d=await r.json();let out=d.responseData.translatedText||text;trCache[text]=out;localStorage.setItem('trCache',JSON.stringify(trCache));return out}catch(e){return text}
 }
-
-// [subject,difficulty,question,options,correct,chapter,book,reviseTip]
 const QB=[
-["Science","simple","What is the formula of water?",["H2O","CO2","O2","NaCl"],0,"Chemical Reactions","Science","Revise chemical formulas from Chapter 1."],
-["Science","common","What is the lens formula?",["1/f=1/v-1/u","V=IR","P=VI","F=ma"],0,"Light","Science","Practice 5 lens numerical questions."],
-["Science","hard","How many covalent bonds are in ethane C2H6?",["6","7","8","9"],1,"Carbon Compounds","Science","Draw the structure of ethane and count bonds."],
-["Science","extremely","A concave lens has f=-15 cm and v=-10 cm. Find u.",["-30 cm","30 cm","-6 cm","6 cm"],0,"Light","Science","Revise sign convention, then solve numericals."],
-["Math","simple","5 + 7 x 2 = ?",["24","19","17","12"],1,"Real Numbers","Math","Revise BODMAS rule."],
-["Math","common","Roots of x²-5x+6 are?",["2,3","1,6","-2,-3","5,6"],0,"Quadratic Equations","Math","Practice factorisation method."],
-["Math","hard","10th term of AP 2,5,8 is?",["29","32","26","35"],0,"Arithmetic Progressions","Math","Revise formula a+(n-1)d."],
-["Math","extremely","tan45° + cot45° = ?",["1","2","0","√2"],1,"Trigonometry","Math","Revise standard angle table."],
-["SST","simple","Capital of India is?",["Mumbai","Delhi","Kolkata","Chennai"],1,"Geography","Geography","Revise map work."],
-["SST","common","In a democracy, power belongs to?",["King","People","Army","Minister"],1,"Democratic Politics","Civics","Revise Chapter 1 of Civics."],
-["SST","hard","Jallianwala Bagh massacre happened in?",["1919","1920","1917","1930"],0,"Nationalism in India","History","Revise timeline 1919-1947."],
-["SST","extremely","Indian Constitution came into force on?",["15 Aug 1947","26 Jan 1950","26 Nov 1949","2 Oct 1950"],1,"Democratic Politics","Civics","Revise important dates of Civics."],
-["HomeScience","simple","Which vitamin is made in sunlight?",["Vitamin A","Vitamin B","Vitamin C","Vitamin D"],3,"Nutrition","Home Science","Revise vitamins and their sources."],
-["HomeScience","common","Which nutrient gives energy?",["Carbohydrate","Water","Vitamin","Mineral"],0,"Nutrition","Home Science","Revise balanced diet chapter."],
-["HomeScience","hard","Deficiency of iron causes?",["Anaemia","Night blindness","Scurvy","Rickets"],0,"Nutrition","Home Science","Revise deficiency diseases table."],
-["HomeScience","extremely","Which fibre is obtained from silkworm?",["Cotton","Wool","Silk","Jute"],2,"Textiles","Home Science","Revise natural and synthetic fibres."]
+["Science","Chemistry","Chemical Reactions","What is the chemical formula of water?","H2O|CO2|O2|NaCl",0],
+["Science","Biology","Life Processes","Which gas is released during photosynthesis?","Carbon dioxide|Oxygen|Nitrogen|Hydrogen",1],
+["Science","Physics","Electricity","SI unit of electric current is?","Volt|Ohm|Ampere|Watt",2],
+["Science","Physics","Light","Which part of eye controls amount of light?","Retina|Cornea|Iris|Lens",2],
+["Science","Chemistry","Acids Bases and Salts","pH of neutral solution is?","0|7|14|1",1],
+["Science","Physics","Light","What is the lens formula?","1/f=1/v-1/u|V=IR|P=VI|F=ma",0],
+["Science","Chemistry","Metals and Non-metals","Which metal is liquid at room temperature?","Iron|Mercury|Copper|Aluminium",1],
+["Science","Biology","Life Processes","Powerhouse of the cell is?","Nucleus|Ribosome|Mitochondria|Golgi body",2],
+["Science","Chemistry","Acids Bases and Salts","Chemical formula of washing soda is?","NaHCO3|Na2CO3.10H2O|CaOCl2|NaOH",1],
+["Science","Biology","Control and Coordination","Which hormone controls blood sugar?","Adrenaline|Thyroxine|Insulin|Growth hormone",2],
+["Science","Chemistry","Carbon Compounds","How many covalent bonds are in ethane C2H6?","6|7|8|9",1],
+["Science","Physics","Electricity","Resistance of a wire depends on?","Length|Area|Material|All of these",3],
+["Science","Biology","Life Processes","Which blood vessel carries oxygenated blood from lungs?","Pulmonary artery|Pulmonary vein|Aorta|Vena cava",1],
+["Science","Chemistry","Periodic Classification","Atomic number of chlorine is?","15|16|17|18",2],
+["Science","Physics","Light","Image formed by plane mirror is?","Real and inverted|Virtual and erect|Real and erect|Virtual and inverted",1],
+["Science","Physics","Light","A concave lens has f=-15 cm and v=-10 cm. Find u.","-30 cm|30 cm|-6 cm|6 cm",0],
+["Science","Physics","Electricity","If V=12V and R=4 ohm, current is?","2A|3A|4A|48A",1],
+["Science","Chemistry","Carbon Compounds","Which compound has triple bond?","Ethane|Ethene|Ethyne|Methane",2],
+["Science","Physics","Light","Magnification -1 means image is?","Same size and inverted|Double size|Half size|Virtual",0],
+["Science","Biology","Our Environment","Which is a decomposer?","Grass|Deer|Bacteria|Lion",2],
+["Math","Algebra","Real Numbers","5 + 7 x 2 = ?","24|19|17|12",1],
+["Math","Geometry","Circles","Value of pi approximately is?","3.14|2.14|4.14|1.14",0],
+["Math","Algebra","Real Numbers","Square of 13 is?","156|169|144|196",1],
+["Math","Geometry","Triangles","Sum of angles of triangle is?","90 degree|180 degree|270 degree|360 degree",1],
+["Math","Algebra","Real Numbers","HCF of 12 and 18 is?","3|6|12|36",1],
+["Math","Algebra","Quadratic Equations","Roots of x²-5x+6 are?","2,3|1,6|-2,-3|5,6",0],
+["Math","Algebra","Arithmetic Progressions","10th term of AP 2,5,8 is?","29|32|26|35",0],
+["Math","Geometry","Coordinate Geometry","Distance of point (3,4) from origin is?","5|7|1|25",0],
+["Math","Trigonometry","Trigonometry","sin30 degree value is?","1|1/2|√3/2|0",1],
+["Math","Statistics","Statistics","Median of 2,4,6,8,10 is?","4|6|8|5",1],
+["Math","Algebra","Quadratic Equations","Discriminant of x²-4x+4 is?","0|4|8|16",0],
+["Math","Trigonometry","Trigonometry","tan45° + cot45° = ?","1|2|0|√2",1],
+["Math","Statistics","Probability","Probability of getting head in coin toss is?","1|1/2|0|2",1],
+["Math","Geometry","Areas Related to Circles","Area of circle radius 7 cm is? Use pi=22/7","144 cm²|154 cm²|49 cm²|44 cm²",1],
+["Math","Geometry","Coordinate Geometry","Slope of line through (0,0) and (2,4) is?","1|2|4|1/2",1],
+["Math","Algebra","Arithmetic Progressions","Sum of first 10 natural numbers is?","45|50|55|60",2],
+["Math","Trigonometry","Trigonometry","If sinA=3/5, cosA is?","4/5|3/4|5/3|1",0],
+["Math","Geometry","Surface Areas and Volumes","Volume of sphere radius r is?","4/3 pi r³|pi r²|2 pi r|4 pi r²",0],
+["Math","Algebra","Real Numbers","LCM of 6 and 8 is?","12|24|48|2",1],
+["Math","Statistics","Statistics","Mean of 5,10,15 is?","5|10|15|30",1],
+["SST","Geography","Geography","Capital of India is?","Mumbai|Delhi|Kolkata|Chennai",1],
+["SST","History","Nationalism in India","Who was first Prime Minister of India?","Jawaharlal Nehru|Mahatma Gandhi|Sardar Patel|Rajendra Prasad",0],
+["SST","Economics","Money and Credit","Currency of India is?","Dollar|Rupee|Pound|Yen",1],
+["SST","Geography","Water Resources","Longest river of India is?","Yamuna|Ganga|Godavari|Brahmaputra",1],
+["SST","Civics","Democratic Politics","Voting age in India is?","16 years|18 years|21 years|25 years",1],
+["SST","Civics","Democratic Politics","In a democracy, power belongs to?","King|People|Army|Minister",1],
+["SST","History","Nationalism in India","Jallianwala Bagh massacre happened in?","1919|1920|1917|1930",0],
+["SST","Geography","Agriculture","Which is a rabi crop?","Rice|Wheat|Maize|Cotton",1],
+["SST","Economics","Money and Credit","RBI full form is?","Reserve Bank of India|Regional Bank of India|Reserve Board of India|Rural Bank of India",0],
+["SST","Civics","Democratic Politics","Indian Constitution came into force on?","15 Aug 1947|26 Jan 1950|26 Nov 1949|2 Oct 1950",1],
+["SST","History","Nationalism in India","Non-Cooperation Movement started in?","1920|1930|1942|1919",0],
+["SST","Geography","Resources and Development","Which soil is best for cotton?","Red soil|Black soil|Alluvial soil|Laterite soil",1],
+["SST","Economics","Sectors of Economy","GDP full form is?","Gross Domestic Product|General Domestic Product|Gross Development Product|General Development Price",0],
+["SST","Civics","Federalism","Federal system means power is divided between?","Centre and States|King and People|Army and Police|Rich and Poor",0],
+["SST","History","Nationalism in India","Quit India Movement year is?","1920|1930|1942|1947",2],
+["SST","Geography","Lifelines of National Economy","Which port is known as Diamond Harbour?","Mumbai|Kolkata|Chennai|Kochi",1],
+["SST","Economics","Money and Credit","Self Help Groups mainly help?","Rich people|Poor rural women|Big companies|Government",1],
+["SST","Civics","Power Sharing","Belgium model is related to?","Power sharing|Agriculture|Industry|Trade",0],
+["SST","History","Nationalism in India","Salt March was led by?","Nehru|Gandhi|Bose|Tilak",1],
+["SST","Economics","Sectors of Economy","Which is tertiary sector activity?","Farming|Mining|Banking|Fishing",2],
+["HomeScience","Nutrition","Nutrition","Which vitamin is made in sunlight?","Vitamin A|Vitamin B|Vitamin C|Vitamin D",3],
+["HomeScience","Nutrition","Nutrition","Which nutrient gives energy?","Carbohydrate|Water|Vitamin|Mineral",0],
+["HomeScience","Nutrition","Nutrition","Milk is rich in?","Calcium|Iron|Vitamin C|Fibre",0],
+["HomeScience","Textiles","Textiles","Which fibre comes from cotton plant?","Silk|Wool|Cotton|Nylon",2],
+["HomeScience","Health","Health and Hygiene","We should wash hands before?","Sleeping|Eating|Playing|Reading",1],
+["HomeScience","Nutrition","Nutrition","Deficiency of iron causes?","Anaemia|Night blindness|Scurvy|Rickets",0],
+["HomeScience","Nutrition","Nutrition","Deficiency of Vitamin C causes?","Rickets|Scurvy|Anaemia|Goitre",1],
+["HomeScience","Textiles","Textiles","Which is a synthetic fibre?","Cotton|Silk|Nylon|Wool",2],
+["HomeScience","Nutrition","Nutrition","Balanced diet contains?","Only protein|All nutrients in right amount|Only fat|Only carbohydrate",1],
+["HomeScience","Nutrition","Nutrition","Iodine deficiency causes?","Goitre|Scurvy|Rickets|Anaemia",0],
+["HomeScience","Nutrition","Nutrition","Which vitamin helps in blood clotting?","Vitamin A|Vitamin D|Vitamin K|Vitamin C",2],
+["HomeScience","Nutrition","Nutrition","Protein is needed mainly for?","Energy|Growth and repair|Warmth|Digestion",1],
+["HomeScience","Food","Food Preservation","Which method preserves food by removing water?","Freezing|Drying|Boiling|Frying",1],
+["HomeScience","Textiles","Textiles","Wool is obtained from?","Silkworm|Sheep|Cotton plant|Jute plant",1],
+["HomeScience","Health","Health and Hygiene","ORS is given in?","Fever|Diarrhoea|Cold|Cough",1],
+["HomeScience","Textiles","Textiles","Which fibre is obtained from silkworm?","Cotton|Wool|Silk|Jute",2],
+["HomeScience","Nutrition","Nutrition","Night blindness is caused by deficiency of?","Vitamin A|Vitamin B|Vitamin C|Vitamin D",0],
+["HomeScience","Nutrition","Nutrition","Which nutrient is called body building nutrient?","Fat|Protein|Carbohydrate|Water",1],
+["HomeScience","Food","Food Preservation","Pasteurisation is used for?","Rice|Milk|Wheat|Oil",1],
+["HomeScience","Nutrition","Nutrition","Rickets is caused by deficiency of?","Vitamin A|Vitamin C|Vitamin D|Iron",2],
+["Hindi","Kshitij","Surdas","Surdas ke pad kis bhasha me hai?","Braj|Avadhi|Khari Boli|Rajasthani",0],
+["Hindi","Kshitij","Tulsidas","Ramcharitmanas ke rachayita kaun hai?","Surdas|Tulsidas|Kabir|Rahim",1],
+["Hindi","Kritika","Mata Ka Aanchal","Mata Ka Aanchal ke lekhak kaun hai?","Premchand|Shivpujan Sahay|Jainendra|Yashpal",1],
+["Hindi","Vyakaran","Sandhi","Vidyalaya me konsi sandhi hai?","Dirgh|Gun|Vriddhi|Yan",0],
+["Hindi","Vyakaran","Samas","Deshbhakti me konsa samas hai?","Tatpurush|Dwandwa|Bahuvrihi|Avyayibhav",0],
+["Hindi","Kshitij","Dev","Dev kavi kis kaal ke hai?","Bhakti Kaal|Riti Kaal|Adhunik Kaal|Veeragatha Kaal",1],
+["Hindi","Kritika","Sana Sana Hath Jodi","Sana Sana Hath Jodi yatra vritant hai?","Haan|Nahi|Kahani hai|Kavita hai",0],
+["Hindi","Vyakaran","Muhavare","Aankh ka tara hona matlab?","Bahut pyara|Gussa hona|Dar jana|Bhag jana",0],
+["Hindi","Kshitij","Jaishankar Prasad","Atmakathya kavita ke kavi kaun hai?","Nirala|Prasad|Pant|Mahadevi",1],
+["Hindi","Vyakaran","Vachya","Ram ne khana khaya, konsa vachya hai?","Kartri|Karma|Bhav|Koi nahi",0],
+["English","First Flight","A Letter to God","Who wrote A Letter to God?","G L Fuentes|Ruskin Bond|R K Narayan|Anne Frank",0],
+["English","First Flight","Nelson Mandela","Nelson Mandela became president in?","1990|1994|1999|1980",1],
+["English","Footprints","A Triumph of Surgery","Tricki was a?","Cat|Dog|Horse|Cow",1],
+["English","Grammar","Tenses","He ___ to school daily.","go|goes|gone|going",1],
+["English","Grammar","Articles","___ honest man is respected.","A|An|The|No article",1],
+["English","Grammar","Prepositions","The cat is ___ the table.","under|at|by|for",0],
+["English","First Flight","Dust of Snow","Dust of Snow poet is?","Robert Frost|Wordsworth|Shelley|Keats",0],
+["English","Footprints","The Thief Story","Hari Singh was a?","Teacher|Thief|Doctor|Writer",1],
+["English","Grammar","Voice","Passive of Ram eats mango is?","Mango is eaten by Ram|Mango was eaten|Ram is eaten|Mango eats Ram",0],
+["English","Grammar","Modals","You ___ obey your parents.","should|may|can|might",0],
+["Sanskrit","Shemushi","Shuchiparyavaranam","Paryavaran ka arth hai?","Vatavaran|Jal|Vayu|Ped",0],
+["Sanskrit","Shemushi","Buddhirbalavati Sada","Buddhi bal se ___ hai.","Kam|Adhik balvati|Barabar|Koi nahi",1],
+["Sanskrit","Vyakaran","Sandhi","Vidya + Alaya = ?","Vidyalaya|Vidyala|Vidyalay|Vidyale",0],
+["Sanskrit","Vyakaran","Shabd Roop","Ram shabd ka prathama ekvachan hai?","Ramah|Ramam|Ramasya|Rame",0],
+["Sanskrit","Sambodhani","Subhashitani","Subhashit ka arth hai?","Achha kathan|Bura kathan|Kahani|Geet",0],
+["Sanskrit","Vyakaran","Dhatu Roop","Path dhatu lat lakar pratham purush ekvachan?","Pathati|Pathatah|Pathanti|Pathami",0],
+["Sanskrit","Shemushi","Vyayamah Sarvada Pathyah","Vyayam se kya hota hai?","Sharir swasth|Bimari|Thakan|Neend",0],
+["Sanskrit","Vyakaran","Samas","Deshbhakti me samas hai?","Tatpurush|Dwandwa|Bahuvrihi|Avyayibhav",0],
+["Sanskrit","Sambodhani","Sanskrit Bhasha","Sanskrit ko kya kehte hai?","Devbhasha|Lokbhasha|Rajbhasha|Matribhasha",0],
+["Sanskrit","Vyakaran","Karak","Karta karak ki vibhakti hai?","Prathama|Dwitiya|Tritiya|Chaturthi",0]
 ];
-let mode,diff,timePerQ,qs,idx,score,timerInt,qStart,history=[],currentSubject='mix';
+let mode,timePerQ,qs,idx,score,timerInt,qStart,history=[],currentSubject='mix',locked=false;
 function shuffle(a){return a.sort(()=>Math.random()-.5)}
-function startSetup(m){mode=m;show('setup');document.getElementById('setupTitle').innerText=m=='simple'?T[lang].simpleTest:T[lang].practice;
-document.getElementById('setupBody').innerHTML='<p>'+T[lang].difficulty+'</p>'+['simple','common','hard','extremely'].map(d=>`<button onclick="chooseDiff('${d}')">${T[lang].diff[d]}</button>`).join('')}
-function chooseDiff(d){diff=d;let b=document.getElementById('setupBody');
-if(mode=='simple')b.innerHTML='<p>'+T[lang].subject+'</p>'+['Science','Math','SST','Hindi','English','Sanskrit','HomeScience'].map(s=>`<button onclick="begin('${s}',0)">${T[lang].subjects[s]}</button>`).join('');
-else b.innerHTML='<p>'+T[lang].time+'</p><button onclick="begin(\'mix\',30)">30 '+T[lang].second+'</button><button onclick="begin(\'mix\',60)">1 '+T[lang].minute+'</button><button onclick="begin(\'mix\',120)">2 '+T[lang].minute+'</button>'}
-function begin(s,t){currentSubject=s;timePerQ=t;let pool=QB.filter(q=>q[1]==diff&&(s=='mix'||q[0]==s));
-if(pool.length<4)pool=QB.filter(q=>s=='mix'||q[0]==s);
-qs=[];while(qs.length<20)qs.push(...shuffle([...pool]));startQuiz(qs.slice(0,20))}
+function startSetup(m){mode=m;show('setup');let b=document.getElementById('setupBody');
+document.getElementById('setupTitle').innerText=m=='simple'?T[lang].simpleTest:m=='challenge'?T[lang].challenge:T[lang].subjectTest;
+if(m=='simple')b.innerHTML='<button onclick="begin(\'mix\',\'all\',0)">Start</button>';
+else if(m=='challenge')b.innerHTML='<p>'+T[lang].time+'</p><button onclick="begin(\'mix\',\'all\',30)">30 '+T[lang].second+'</button><button onclick="begin(\'mix\',\'all\',60)">1 '+T[lang].minute+'</button><button onclick="begin(\'mix\',\'all\',120)">2 '+T[lang].minute+'</button>';
+else b.innerHTML='<p>'+T[lang].subject+'</p>'+Object.keys(T[lang].subjects).map(s=>`<button onclick="choosePart('${s}')">${T[lang].subjects[s]}</button>`).join('')}
+function choosePart(s){let parts=[...new Set(QB.filter(q=>q[0]==s).map(q=>q[1]))];
+document.getElementById('setupBody').innerHTML='<p>'+T[lang].part+'</p><button onclick="begin(\''+s+'\',\'all\',0)">'+T[lang].allParts+'</button>'+parts.map(p=>`<button onclick="begin('${s}','${p}',0)">${p}</button>`).join('')}
+function begin(s,p,t){currentSubject=s;timePerQ=t;let pool=QB.filter(q=>(s=='mix'||q[0]==s)&&(p=='all'||q[1]==p));
+if(pool.length<20)pool=QB.filter(q=>s=='mix'||q[0]==s);
+qs=shuffle([...pool]).slice(0,20);startQuiz(qs)}
 function startQuiz(list){qs=list;idx=0;score=0;history=[];show('quiz');nextQ()}
-async function nextQ(){clearInterval(timerInt);if(idx>=qs.length)return finish();let q=qs[idx];
-document.getElementById('qno').innerText=T[lang].question+' '+(idx+1)+'/'+qs.length+' | '+T[lang].subjects[q[0]];
+async function nextQ(){clearInterval(timerInt);locked=false;if(idx>=qs.length)return finish();let q=qs[idx];
+document.getElementById('qno').innerText=T[lang].question+' '+(idx+1)+'/'+qs.length+' | '+T[lang].subjects[q[0]]+' | '+q[1];
 document.getElementById('ques').innerText=T[lang].loading;document.getElementById('opts').innerHTML='';
-let qText=await tr(q[2],q[0]);
-let opts=await Promise.all(q[3].map(o=>tr(o,q[0])));
-qStart=Date.now();
-document.getElementById('ques').innerText=qText;
+let qText=await tr(q[3],q[0]);let opts=await Promise.all(q[4].split('|').map(o=>tr(o,q[0])));
+qStart=Date.now();document.getElementById('ques').innerText=qText;
 document.getElementById('opts').innerHTML=shuffle(opts.map((o,i)=>[o,i])).map(o=>`<button class="opt" onclick="ans(${o[1]})">${o[0]}</button>`).join('');
 if(timePerQ){let left=timePerQ;document.getElementById('timer').innerText='⏰ '+left+' '+T[lang].sec;
 timerInt=setInterval(()=>{left--;document.getElementById('timer').innerText='⏰ '+left+' '+T[lang].sec;if(left<=0)ans(-1)},1000)}else document.getElementById('timer').innerText=''}
-function ans(a){let q=qs[idx];history.push({q,ok:a==q[4],timeout:a==-1,sec:Math.round((Date.now()-qStart)/1000)});if(a==q[4])score++;idx++;nextQ()}
-
-function saveTest(per){
-let all=JSON.parse(localStorage.getItem('sagarTests')||'[]');
-all.push({date:Date.now(),subject:currentSubject,score:score,total:history.length,per:per,
-items:history.map(h=>({q:h.q[2],subject:h.q[0],chapter:h.q[5],ok:h.ok}))});
-localStorage.setItem('sagarTests',JSON.stringify(all));
-}
-
+function ans(a){if(locked)return;locked=true;clearInterval(timerInt);let q=qs[idx];let ok=a==q[5];
+history.push({q,ok:ok,timeout:a==-1,sec:Math.round((Date.now()-qStart)/1000)});if(ok)score++;
+let p=document.getElementById('popup');p.innerText=a==-1?'⏰ Time Up':ok?'✅ Correct':'❌ Wrong';
+p.style.color=ok?'#22c55e':'#ef4444';p.classList.add('show');
+setTimeout(()=>{p.classList.remove('show');idx++;nextQ()},700)}
+function saveTest(per){let all=JSON.parse(localStorage.getItem('sagarTests')||'[]');
+all.push({date:Date.now(),subject:currentSubject,score:score,total:history.length,per:per,items:history.map(h=>({q:h.q[3],subject:h.q[0],chapter:h.q[2],ok:h.ok}))});
+localStorage.setItem('sagarTests',JSON.stringify(all))}
 async function finish(){show('result');let total=history.length,wrong=history.filter(h=>!h.ok&&!h.timeout).length,timeout=history.filter(h=>h.timeout).length,per=Math.round(score/total*100);
-saveTest(per);
-let weak=[...new Map(history.filter(h=>!h.ok).map(h=>[h.q[5],h.q])).values()];
-let qLines='';
-for(let i=0;i<history.length;i++){let h=history[i];qLines+=`<p>${i+1}. ${h.ok?'✅':'❌'} ${await tr(h.q[2],h.q[0])} - ${h.sec} ${T[lang].sec}</p>`}
-let weakHtml='';
-if(weak.length){for(let q of weak){weakHtml+=`<p>⚠️ <b>${T[lang].subjectLabel}:</b> ${T[lang].subjects[q[0]]}<br><b>${T[lang].chapter}:</b> ${await tr(q[5],q[0])}<br><b>${T[lang].book}:</b> ${q[6]}<br><b>${T[lang].revise}:</b> ${await tr(q[7],q[0])}</p>`}}
-else weakHtml='<p>'+T[lang].allCorrect+'</p>';
+saveTest(per);let weak=[...new Map(history.filter(h=>!h.ok).map(h=>[h.q[2],h.q])).values()];
+let qLines='';for(let i=0;i<history.length;i++){let h=history[i];qLines+=`<p>${i+1}. ${h.ok?'✅':'❌'} ${await tr(h.q[3],h.q[0])} - ${h.sec} ${T[lang].sec}</p>`}
+let weakHtml=weak.length?weak.map(q=>`<p>⚠️ <b>${T[lang].subjects[q[0]]}</b> | ${q[1]}<br><b>${q[2]}</b><br>Revise ${q[2]} from ${q[1]}</p>`).join(''):'<p>'+T[lang].allCorrect+'</p>';
 document.getElementById('result').innerHTML=`<h2>${T[lang].result} 🎉</h2>
 <div class="circle" style="background:conic-gradient(#22c55e ${per*3.6}deg,#334155 0)"><div style="background:#1e293b;width:110px;height:110px;border-radius:50%;display:flex;align-items:center;justify-content:center">${per}%</div></div>
 <p style="text-align:center">${T[lang].score}: ${score}/${total}</p>
 <div class="bar" style="background:#22c55e;width:${score/total*100}%">${T[lang].correct}: ${score}</div>
 <div class="bar" style="background:#ef4444;width:${wrong/total*100}%">${T[lang].wrong}: ${wrong}</div>
 <div class="bar" style="background:#f59e0b;width:${timeout/total*100}%">${T[lang].timeout}: ${timeout}</div>
-<h3>${T[lang].qTime}</h3>${qLines}
-<h3>${T[lang].weak}</h3>${weakHtml}
-<div style="text-align:center"><button onclick="repeatPractice()">${T[lang].repeat}</button>
-<button onclick="show('testHome')">${T[lang].again}</button><button onclick="show('home')">${T[lang].home}</button></div>`}
+<h3>${T[lang].qTime}</h3>${qLines}<h3>${T[lang].weak}</h3>${weakHtml}
+<div style="text-align:center"><button onclick="repeatPractice()">${T[lang].repeat}</button><button onclick="show('testHome')">${T[lang].again}</button><button onclick="show('home')">${T[lang].home}</button></div>`}
 function repeatPractice(){let w=history.filter(h=>!h.ok).map(h=>h.q);if(!w.length){alert(T[lang].noWrong);return}
-let ch=[...new Set(w.map(q=>q[5]))];let similar=shuffle(QB.filter(q=>ch.includes(q[5])&&!w.includes(q)));
+let ch=[...new Set(w.map(q=>q[2]))];let similar=shuffle(QB.filter(q=>ch.includes(q[2])&&!w.includes(q)));
 startQuiz(shuffle([...w,...similar.slice(0,5)]))}
-
-function openAnalysis(){
-show('analysis');
-let all=JSON.parse(localStorage.getItem('sagarTests')||'[]');
-let week=all.filter(t=>Date.now()-t.date<7*24*60*60*1000);
-let box=document.getElementById('analysis');
+function openAnalysis(){show('analysis');let all=JSON.parse(localStorage.getItem('sagarTests')||'[]');
+let week=all.filter(t=>Date.now()-t.date<7*24*60*60*1000);let box=document.getElementById('analysis');
 if(!week.length){box.innerHTML=`<h2>📊 ${T[lang].weekly}</h2><p style="text-align:center">${T[lang].noData}</p><div style="text-align:center"><button onclick="show('home')">${T[lang].back}</button></div>`;return}
-let avg=Math.round(week.reduce((a,t)=>a+t.per,0)/week.length);
-let improve=week[week.length-1].per-week[0].per;
+let avg=Math.round(week.reduce((a,t)=>a+t.per,0)/week.length);let improve=week[week.length-1].per-week[0].per;
 let subj={},chap={},rep={};
-week.forEach(t=>t.items.forEach(i=>{
-subj[i.subject]=subj[i.subject]||{ok:0,total:0};subj[i.subject].total++;if(i.ok)subj[i.subject].ok++;
-if(!i.ok)chap[i.chapter]=(chap[i.chapter]||0)+1;
-rep[i.q]=rep[i.q]||[];rep[i.q].push(i.ok?'✅':'❌');
-}));
+week.forEach(t=>t.items.forEach(i=>{subj[i.subject]=subj[i.subject]||{ok:0,total:0};subj[i.subject].total++;if(i.ok)subj[i.subject].ok++;
+if(!i.ok)chap[i.chapter]=(chap[i.chapter]||0)+1;rep[i.q]=rep[i.q]||[];rep[i.q].push(i.ok?'✅':'❌')}));
 let repeated=Object.entries(rep).filter(([q,v])=>v.length>1);
 box.innerHTML=`<h2>📊 ${T[lang].weekly}</h2>
-<p><b>${T[lang].testsWeek}:</b> ${week.length}</p>
-<p><b>${T[lang].avg}:</b> ${avg}%</p>
+<p><b>${T[lang].testsWeek}:</b> ${week.length}</p><p><b>${T[lang].avg}:</b> ${avg}%</p>
 <p><b>${T[lang].firstTest}:</b> ${week[0].per}% | <b>${T[lang].lastTest}:</b> ${week[week.length-1].per}%</p>
 <p><b>${T[lang].improve}:</b> ${improve>=0?'+':''}${improve}% ${improve>0?'📈':improve<0?'📉':'➖'}</p>
 ${week.map((t,i)=>`<div class="bar" style="background:#2563eb;width:${t.per}%">Test ${i+1}: ${t.per}%</div>`).join('')}
-<h3>${T[lang].subjectWise}</h3>
-${Object.entries(subj).map(([s,v])=>`<div class="bar" style="background:#22c55e;width:${Math.round(v.ok/v.total*100)}%">${T[lang].subjects[s]||s}: ${v.ok}/${v.total}</div>`).join('')}
-<h3>${T[lang].weakChapters}</h3>
-${Object.entries(chap).sort((a,b)=>b[1]-a[1]).map(([c,n])=>`<p>⚠️ ${c} - ${n} ${T[lang].wrong}</p>`).join('')||'<p>'+T[lang].allCorrect+'</p>'}
-<h3>${T[lang].repeated}</h3>
-${repeated.length?repeated.map(([q,v])=>`<p>${q}<br>${v.join(' → ')}</p>`).join(''):'<p>-</p>'}
-<div style="text-align:center"><button onclick="show('home')">${T[lang].back}</button></div>`;
-}
+<h3>${T[lang].subjectWise}</h3>${Object.entries(subj).map(([s,v])=>`<div class="bar" style="background:#22c55e;width:${Math.round(v.ok/v.total*100)}%">${T[lang].subjects[s]||s}: ${v.ok}/${v.total}</div>`).join('')}
+<h3>${T[lang].weakChapters}</h3>${Object.entries(chap).sort((a,b)=>b[1]-a[1]).map(([c,n])=>`<p>⚠️ ${c} - ${n} ${T[lang].wrong}</p>`).join('')||'<p>'+T[lang].allCorrect+'</p>'}
+<h3>${T[lang].repeated}</h3>${repeated.length?repeated.map(([q,v])=>`<p>${q}<br>${v.join(' → ')}</p>`).join(''):'<p>-</p>'}
+<div style="text-align:center"><button onclick="show('home')">${T[lang].back}</button></div>`}
 </script></body></html>
