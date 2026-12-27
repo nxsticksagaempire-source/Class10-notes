@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Class 10 Notes + Test With Bot</title>
+<style>
+body{font-family:Arial;background:linear-gradient(135deg,#0f172a,#1e3a8a);color:#fff;margin:0;padding:20px;text-align:center;min-height:100vh}
+h1{font-size:34px;animation:pop 1s ease}@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:15px;max-width:850px;margin:20px auto}
+.card{background:#1e293bcc;padding:25px;border-radius:16px;cursor:pointer;transition:.3s;animation:up .6s ease}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+.card:hover{transform:translateY(-6px) scale(1.03);background:#2563eb}
+button,select{background:#2563eb;color:#fff;border:0;padding:12px 20px;border-radius:10px;margin:6px;cursor:pointer;font-size:16px}
+.opt{display:block;width:92%;max-width:520px;margin:10px auto;background:#334155}
+.hidden{display:none}.box{max-width:720px;margin:auto;background:#1e293bcc;padding:22px;border-radius:16px;text-align:left}
+.box h2,.box h3{text-align:center}a{color:#93c5fd}
+.bar{height:22px;border-radius:8px;margin:6px 0;padding-left:8px;line-height:22px;font-size:14px}
+.circle{width:150px;height:150px;border-radius:50%;margin:15px auto;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:bold}
+</style></head><body>
+
+<select id="lang" onchange="setLang(this.value)">
+<option value="en">English</option><option value="hi">Hindi</option>
+<option value="pa">Punjabi</option><option value="bn">Bengali</option>
+<option value="ta">Tamil</option><option value="te">Telugu</option><option value="mr">Marathi</option>
+</select>
+
+<h1 id="title">📚 Class 10 Notes 🤖</h1>
+
+<div id="home"><div class="grid">
+<div class="card" onclick="show('notes')"><h2>📄</h2><h3 data-t="notes">Notes / PDF</h3></div>
+<div class="card" onclick="show('testHome')"><h2>🤖</h2><h3 data-t="test">Test With Bot</h3></div>
+</div></div>
+
+<div id="notes" class="hidden"><h2 data-t="chooseSubject">Choose Subject</h2><div class="grid" id="noteGrid"></div><button onclick="show('home')" data-t="back">Back</button></div>
+
+<div id="testHome" class="hidden"><h2 data-t="test">Test With Bot</h2>
+<button onclick="startSetup('simple')" data-t="simpleTest">Simple Test</button>
+<button onclick="startSetup('challenge')" data-t="challenge">AI Challenge ⚡</button><br>
+<button onclick="show('home')" data-t="back">Back</button></div>
+
+<div id="setup" class="hidden box"><h2 id="setupTitle"></h2><div id="setupBody" style="text-align:center"></div><div style="text-align:center"><button onclick="show('testHome')" data-t="back">Back</button></div></div>
+<div id="quiz" class="hidden box"><h3 id="timer"></h3><h3 id="qno"></h3><p id="ques" style="font-size:19px"></p><div id="opts"></div></div>
+<div id="result" class="hidden box"></div>
+
+<script>
+const T={
+en:{notes:"Notes / PDF",test:"Test With Bot",chooseSubject:"Choose Subject",back:"Back",simpleTest:"Simple Test",challenge:"AI Challenge ⚡",difficulty:"Choose Difficulty",subject:"Choose Subject",time:"Time for each question?",result:"Result",weak:"Weak Area Analysis",repeat:"Repeat Practice",again:"Take Test Again",home:"Home"},
+hi:{notes:"Notes / PDF",test:"Bot Ke Saath Test",chooseSubject:"Subject Chuno",back:"Wapas",simpleTest:"Simple Test",challenge:"AI Challenge ⚡",difficulty:"Difficulty Chuno",subject:"Subject Chuno",time:"Har question ke liye time?",result:"Result",weak:"Kamzor Chapter Analysis",repeat:"Phir Practice Karo",again:"Phir Test Do",home:"Home"},
+pa:{notes:"Notes / PDF",test:"Bot Naal Test",chooseSubject:"Subject Chuno",back:"Pichhe",simpleTest:"Simple Test",challenge:"AI Challenge ⚡",difficulty:"Difficulty Chuno",subject:"Subject Chuno",time:"Har sawal layi time?",result:"Result",weak:"Kamzor Chapter Analysis",repeat:"Phir Practice Karo",again:"Phir Test Dio",home:"Home"},
+bn:{notes:"Notes / PDF",test:"Bot Diye Test",chooseSubject:"Subject Bachun",back:"Pichone",simpleTest:"Simple Test",challenge:"AI Challenge ⚡",difficulty:"Difficulty Bachun",subject:"Subject Bachun",time:"Proti proshner jonno somoy?",result:"Result",weak:"Durbol Chapter Analysis",repeat:"Abar Practice Korun",again:"Abar Test Din",home:"Home"},
+ta:{notes:"Notes / PDF",test:"Bot Udan Test",chooseSubject:"Subject Therndhedu",back:"Pin Sell",simpleTest:"Simple Test",challenge:"AI Challenge ⚡",difficulty:"Difficulty Therndhedu",subject:"Subject Therndhedu",time:"Ovvoru kelvikum neram?",result:"Result",weak:"Weak Chapter Analysis",repeat:"Meendum Practice Sei",again:"Meendum Test Sei",home:"Home"},
+te:{notes:"Notes / PDF",test:"Bot Tho Test",chooseSubject:"Subject Enchuko",back:"Venakki",simpleTest:"Simple Test",challenge:"AI Challenge ⚡",difficulty:"Difficulty Enchuko",subject:"Subject Enchuko",time:"Prathi prashnaku samayam?",result:"Result",weak:"Weak Chapter Analysis",repeat:"Malli Practice Chey",again:"Malli Test Chey",home:"Home"},
+mr:{notes:"Notes / PDF",test:"Bot Sobat Test",chooseSubject:"Subject Nivda",back:"Maghe",simpleTest:"Simple Test",challenge:"AI Challenge ⚡",difficulty:"Difficulty Nivda",subject:"Subject Nivda",time:"Pratyek prashnasathi vel?",result:"Result",weak:"Kamkuvat Chapter Analysis",repeat:"Punha Practice Kara",again:"Punha Test Dya",home:"Home"}
+};
+let lang='en';
+function setLang(l){lang=l;document.querySelectorAll('[data-t]').forEach(e=>e.innerText=T[l][e.dataset.t])}
+
+const books={Math:["Math"],Science:["Science"],English:["First Flight","Footprints"],Hindi:["Kshitij","Kritika"],Sanskrit:["Shemushi","Sambodhani"],SST:["History","Civics","Economics","Geography"]};
+Object.keys(books).forEach(s=>{let d=document.createElement('div');d.className='card';
+d.innerHTML='<h3>'+s+'</h3>'+books[s].map(b=>{let f=(s+'-'+b).toLowerCase().replaceAll(' ','-');
+return `<p><b>${b}</b><br><a href="pdfs/${f}-notes.pdf" target="_blank">Notes</a> | <a href="pdfs/${f}-important.pdf" target="_blank">Important Questions</a></p>`}).join('');
+document.getElementById('noteGrid').appendChild(d)});
+
+function show(id){['home','notes','testHome','setup','quiz','result'].forEach(x=>document.getElementById(x).classList.add('hidden'));document.getElementById(id).classList.remove('hidden')}
+
+// [subject,difficulty,question,options,correct,chapter,book,reviseTip]
+const QB=[
+["Science","simple","What is the formula of water?",["H2O","CO2","O2","NaCl"],0,"Chemical Reactions","Science","Revise chemical formulas from Chapter 1."],
+["Science","common","What is the lens formula?",["1/f=1/v-1/u","V=IR","P=VI","F=ma"],0,"Light","Science","Practice 5 lens numerical questions."],
+["Science","hard","How many covalent bonds are in ethane C2H6?",["6","7","8","9"],1,"Carbon Compounds","Science","Draw the structure of ethane and count bonds."],
+["Science","extremely","A concave lens has f=-15 cm and v=-10 cm. Find u.",["-30 cm","30 cm","-6 cm","6 cm"],0,"Light","Science","Revise sign convention, then solve numericals."],
+["Math","simple","5 + 7 x 2 = ?",["24","19","17","12"],1,"Real Numbers","Math","Revise BODMAS rule."],
+["Math","common","Roots of x²-5x+6 are?",["2,3","1,6","-2,-3","5,6"],0,"Quadratic Equations","Math","Practice factorisation method."],
+["Math","hard","10th term of AP 2,5,8 is?",["29","32","26","35"],0,"Arithmetic Progressions","Math","Revise formula a+(n-1)d."],
+["Math","extremely","tan45° + cot45° = ?",["1","2","0","√2"],1,"Trigonometry","Math","Revise standard angle table."],
+["SST","simple","Capital of India is?",["Mumbai","Delhi","Kolkata","Chennai"],1,"Geography","Geography","Revise map work."],
+["SST","common","In a democracy, power belongs to?",["King","People","Army","Minister"],1,"Democratic Politics","Civics","Revise Chapter 1 of Civics."],
+["SST","hard","Jallianwala Bagh massacre happened in?",["1919","1920","1917","1930"],0,"Nationalism in India","History","Revise timeline 1919-1947."],
+["SST","extremely","Indian Constitution came into force on?",["15 Aug 1947","26 Jan 1950","26 Nov 1949","2 Oct 1950"],1,"Democratic Politics","Civics","Revise important dates of Civics."]
+];
+let mode,diff,timePerQ,qs,idx,score,timerInt,qStart,history=[];
+function shuffle(a){return a.sort(()=>Math.random()-.5)}
+function startSetup(m){mode=m;show('setup');document.getElementById('setupTitle').innerText=m=='simple'?T[lang].simpleTest:T[lang].challenge;
+document.getElementById('setupBody').innerHTML='<p>'+T[lang].difficulty+'</p>'+['simple','common','hard','extremely'].map(d=>`<button onclick="chooseDiff('${d}')">${d}</button>`).join('')}
+function chooseDiff(d){diff=d;let b=document.getElementById('setupBody');
+if(mode=='simple')b.innerHTML='<p>'+T[lang].subject+'</p>'+['Science','Math','SST'].map(s=>`<button onclick="begin('${s}',0)">${s}</button>`).join('');
+else b.innerHTML='<p>'+T[lang].time+'</p><button onclick="begin(\'mix\',30)">30 Second</button><button onclick="begin(\'mix\',60)">1 Minute</button><button onclick="begin(\'mix\',120)">2 Minute</button>'}
+function begin(s,t){timePerQ=t;let pool=QB.filter(q=>q[1]==diff&&(s=='mix'||q[0]==s));
+if(pool.length<4)pool=QB.filter(q=>s=='mix'||q[0]==s);
+qs=[];while(qs.length<20)qs.push(...shuffle([...pool]));startQuiz(qs.slice(0,20))}
+function startQuiz(list){qs=list;idx=0;score=0;history=[];show('quiz');nextQ()}
+function nextQ(){clearInterval(timerInt);if(idx>=qs.length)return finish();qStart=Date.now();let q=qs[idx];
+document.getElementById('qno').innerText='Question '+(idx+1)+'/'+qs.length+' | '+q[0];
+document.getElementById('ques').innerText=q[2];
+document.getElementById('opts').innerHTML=shuffle(q[3].map((o,i)=>[o,i])).map(o=>`<button class="opt" onclick="ans(${o[1]})">${o[0]}</button>`).join('');
+if(timePerQ){let left=timePerQ;document.getElementById('timer').innerText='⏰ '+left+' sec';
+timerInt=setInterval(()=>{left--;document.getElementById('timer').innerText='⏰ '+left+' sec';if(left<=0)ans(-1)},1000)}else document.getElementById('timer').innerText=''}
+function ans(a){let q=qs[idx];history.push({q,ok:a==q[4],timeout:a==-1,sec:Math.round((Date.now()-qStart)/1000)});if(a==q[4])score++;idx++;nextQ()}
+function finish(){show('result');let total=history.length,wrong=history.filter(h=>!h.ok&&!h.timeout).length,timeout=history.filter(h=>h.timeout).length,per=Math.round(score/total*100);
+let weak=[...new Map(history.filter(h=>!h.ok).map(h=>[h.q[5],h.q])).values()];
+document.getElementById('result').innerHTML=`<h2>${T[lang].result} 🎉</h2>
+<div class="circle" style="background:conic-gradient(#22c55e ${per*3.6}deg,#334155 0)"><div style="background:#1e293b;width:110px;height:110px;border-radius:50%;display:flex;align-items:center;justify-content:center">${per}%</div></div>
+<p style="text-align:center">Score: ${score}/${total}</p>
+<div class="bar" style="background:#22c55e;width:${score/total*100}%">Correct: ${score}</div>
+<div class="bar" style="background:#ef4444;width:${wrong/total*100}%">Wrong: ${wrong}</div>
+<div class="bar" style="background:#f59e0b;width:${timeout/total*100}%">Time-out: ${timeout}</div>
+<h3>Question-wise Time</h3>${history.map((h,i)=>`<p>${i+1}. ${h.ok?'✅':'❌'} ${h.q[2]} - ${h.sec} sec</p>`).join('')}
+<h3>${T[lang].weak}</h3>
+${weak.length?weak.map(q=>`<p>⚠️ <b>Subject:</b> ${q[0]}<br><b>Chapter:</b> ${q[5]}<br><b>Book to Open:</b> ${q[6]}<br><b>How to Revise:</b> ${q[7]}</p>`).join(''):'<p>All correct 🔥</p>'}
+<div style="text-align:center"><button onclick="repeatPractice()">${T[lang].repeat}</button>
+<button onclick="show('testHome')">${T[lang].again}</button><button onclick="show('home')">${T[lang].home}</button></div>`}
+function repeatPractice(){let w=history.filter(h=>!h.ok).map(h=>h.q);if(!w.length){alert('No wrong questions 🔥');return}
+let ch=[...new Set(w.map(q=>q[5]))];let similar=shuffle(QB.filter(q=>ch.includes(q[5])&&!w.includes(q)));
+startQuiz(shuffle([...w,...similar.slice(0,5)]))}
+</script></body></html>
