@@ -32,8 +32,25 @@ footer{margin-top:30px;color:#cbd5e1}
 @keyframes streakPop{0%{transform:scale(.6)}60%{transform:scale(1.35)}100%{transform:scale(1)}}
 .xpWrap{background:#334155;border-radius:10px;height:16px;overflow:hidden;margin:8px auto;max-width:420px}
 #xpBar{background:linear-gradient(90deg,#f59e0b,#ef4444);height:100%;width:0;transition:width .6s ease}
-</style></head><body>
-<select id="lang" onchange="setLang(this.value)"><option value="en">English</option><option value="hi">हिंदी</option></select>
+#race{background:#1e293b;border-radius:12px;padding:8px;margin:8px 0}
+.lane{display:flex;align-items:center;gap:6px;margin:6px 0;font-weight:bold}
+.track{flex:1;background:#334155;border-radius:20px;height:28px;position:relative;overflow:hidden}
+.track span{position:absolute;left:0;top:2px;font-size:20px;transition:left .6s ease}</style></head><body>
+<style>#featBtn{position:fixed;top:10px;right:10px;z-index:999;width:auto;padding:8px 12px}#featBox{position:fixed;top:55px;right:10px;left:10px;max-height:80vh;overflow:auto;z-index:998;text-align:left}</style><button id="featBtn" onclick="document.getElementById('featBox').classList.toggle('hidden')">📋 Features</button>
+<div id="featBox" class="hidden box">
+<h2>📋 All Features</h2>
+<p><b>📝 Simple Test:</b> Mixed questions se practice karo.</p>
+<p><b>📚 Subject Test:</b> Ek subject chun ke usi ke questions do.</p>
+<p><b>🤖 AI Challenge:</b> Mushkil challenge questions try karo.</p>
+<p><b>🔥 Streak:</b> Lagatar sahi jawab par streak badhta hai. 1 sahi par 🔥, 3 par 🔥🔥, 5 par 🔥🔥🔥. Galat jawab par streak 0 ho jata hai.</p>
+<p><b>⭐ XP aur Level:</b> Har sahi jawab par XP milta hai, zyada streak par zyada XP. 100 XP par Level badh jata hai.</p>
+<p><b>🏃 Bot Race:</b> Sahi jawab par Tu aage bhagta hai, galat jawab par Bot 🤖 aage bhagta hai. Jo finish line ke paas, wahi aage.</p>
+<p><b>⏱️ Timer:</b> Har question ka time hota hai, time khatam to jawab galat mana jayega.</p>
+<p><b>✅ Answer Review:</b> Test ke last me saare questions ke sahi jawab dikhte hai, aur tune kya chuna tha wo bhi.</p>
+<p><b>📊 Analysis:</b> Apni performance dekho, kaunsa subject strong hai aur kaunsa weak.</p>
+<p><b>🌐 Language:</b> Upar se language badal sakte ho.</p>
+<button onclick="document.getElementById('featBox').classList.add('hidden')">❌ Close</button>
+</div><select id="lang" onchange="setLang(this.value)"><option value="en">English</option><option value="hi">हिंदी</option></select>
 <h1 id="title">📚 Class 10 Test 🤖</h1>
 <div id="popup"></div>
 <div id="home"><div class="grid">
@@ -47,9 +64,9 @@ footer{margin-top:30px;color:#cbd5e1}
 <button onclick="startSetup('subject')" data-t="subjectTest">Subject Test</button><br>
 <button onclick="show('home')" data-t="back">Back</button></div>
 <div id="setup" class="hidden box"><h2 id="setupTitle"></h2><div id="setupBody" style="text-align:center"></div><div style="text-align:center"><button onclick="show('testHome')" data-t="back">Back</button></div></div>
-<div id="quiz" class="hidden box"><h3 id="timer"></h3><h3 id="qno"></h3><h3 id="streak"></h3><div class="xpWrap"><div id="xpBar"></div></div><p id="ques" style="font-size:19px"></p><div id="opts"></div></div>
+<div id="quiz" class="hidden box"><h3 id="timer"></h3><h3 id="qno"></h3><h3 id="streak"></h3><div class="xpWrap"><div id="xpBar"></div></div><div id="race"><div class="lane"><span>Tu 🏃</span><div class="track"><span id="you">🏃</span></div><span>🏁</span></div><div class="lane"><span>Bot 🤖</span><div class="track"><span id="bot">🤖</span></div><span>🏁</span></div></div><p id="ques" style="font-size:19px"></p><div id="opts"></div></div>
 <div id="result" class="hidden box"></div>
-<footer>Developed by Sagar Chauhan</footer>
+<footer>Developed by Sagar Chauhan<br>📞 7668613202<br><small>Help me build an app for this. You can donate any amount on this number to support me. Thank you! 🙏</small></footer>
 <script>
 const T={
 en:{title:"📚 Class 10 Test 🤖",test:"Test With Bot",weekly:"Weekly Analysis",back:"Back",simpleTest:"Simple Test",challenge:"AI Challenge ⚡",subjectTest:"Subject Test",subject:"Choose Subject",part:"Choose Part",time:"Time for each question?",result:"Result",weak:"Weak Area Analysis",repeat:"Repeat Practice",again:"Take Test Again",home:"Home",question:"Question",second:"Second",minute:"Minute",sec:"sec",score:"Score",correct:"Correct",wrong:"Wrong",timeout:"Time-out",qTime:"Question-wise Time",allCorrect:"All correct 🔥",noWrong:"No wrong questions 🔥",loading:"Loading...",testsWeek:"Tests this week",avg:"Average Score",improve:"Improvement",firstTest:"First Test",lastTest:"Last Test",subjectWise:"Subject-wise Analysis",weakChapters:"Weak Chapters",repeated:"Repeated Questions",noData:"No test given yet. Give a test first.",allParts:"All Parts",subjects:{Math:"Math",Science:"Science",English:"English",Hindi:"Hindi",Sanskrit:"Sanskrit",SST:"SST",HomeScience:"Home Science"}},
@@ -241,7 +258,7 @@ document.getElementById('setupBody').innerHTML='<p>'+T[lang].part+'</p><button o
 function begin(s,p,t){currentSubject=s;timePerQ=t;let pool=QB.filter(q=>(s=='mix'||q[0]==s)&&(p=='all'||q[1]==p));
 if(pool.length<20)pool=QB.filter(q=>s=='mix'||q[0]==s);
 qs=shuffle([...pool]).slice(0,20);startQuiz(qs)}
-function startQuiz(list){qs=list;idx=0;score=0;history=[];streak=0;show('quiz');updateStreak();nextQ()}
+function startQuiz(list){qs=list;idx=0;score=0;history=[];streak=0;youPos=0;botPos=0;show('quiz');updateStreak();updateRace();nextQ()}
 async function nextQ(){clearInterval(timerInt);locked=false;if(idx>=qs.length)return finish();let q=qs[idx];
 document.getElementById('qno').innerText=T[lang].question+' '+(idx+1)+'/'+qs.length+' | '+T[lang].subjects[q[0]]+' | '+q[1];
 document.getElementById('ques').innerText=T[lang].loading;document.getElementById('opts').innerHTML='';
@@ -251,7 +268,7 @@ document.getElementById('opts').innerHTML=shuffle(opts.map((o,i)=>[o,i])).map(o=
 if(timePerQ){let left=timePerQ;document.getElementById('timer').innerText='⏰ '+left+' '+T[lang].sec;
 timerInt=setInterval(()=>{left--;document.getElementById('timer').innerText='⏰ '+left+' '+T[lang].sec;if(left<=0)ans(-1)},1000)}else document.getElementById('timer').innerText=''}
 function ans(a){if(locked)return;locked=true;clearInterval(timerInt);let q=qs[idx];let ok=a==q[5];
-history.push({q,chosen:a,ok:ok,timeout:a==-1,sec:Math.round((Date.now()-qStart)/1000)});if(ok){score++;streak++;xp+=10+streak*2}else streak=0;localStorage.setItem('sagarXP',xp);updateStreak();
+history.push({q,chosen:a,ok:ok,timeout:a==-1,sec:Math.round((Date.now()-qStart)/1000)});if(ok){score++;streak++;xp+=10+streak*2}else streak=0;localStorage.setItem('sagarXP',xp);updateStreak();moveRace(ok);
 let p=document.getElementById('popup');p.innerText=a==-1?'⏰ Time Up':ok?'✅ Correct':'❌ Wrong';
 p.style.color=ok?'#22c55e':'#ef4444';p.classList.add('show');
 setTimeout(()=>{p.classList.remove('show');idx++;nextQ()},700)}
@@ -306,4 +323,6 @@ function updateStreak(){let s=document.getElementById('streak');let level=Math.f
 let fire=streak>=5?'🔥🔥🔥':streak>=3?'🔥🔥':streak>=1?'🔥':'';
 s.innerText=fire+' Streak: '+streak+' | ⭐ XP: '+xp+' | Level '+level;
 s.classList.remove('streakPop');void s.offsetWidth;s.classList.add('streakPop');
-document.getElementById('xpBar').style.width=(xp%100)+'%'}</script></body></html>
+document.getElementById('xpBar').style.width=(xp%100)+'%'}let youPos=0,botPos=0;
+function updateRace(){document.getElementById('you').style.left=Math.min(youPos,92)+'%';document.getElementById('bot').style.left=Math.min(botPos,92)+'%'}
+function moveRace(ok){let step=qs.length?92/qs.length:10;if(ok)youPos+=step;else botPos+=step;updateRace()}</script></body></html>
