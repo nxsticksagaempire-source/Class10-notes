@@ -35,6 +35,16 @@ footer{margin-top:30px;color:#cbd5e1}
 #race{background:#1e293b;border-radius:12px;padding:8px;margin:8px 0}
 .lane{display:flex;align-items:center;gap:6px;margin:6px 0;font-weight:bold}
 .track{flex:1;background:#334155;border-radius:20px;height:28px;position:relative;overflow:hidden}
+*{transition:all .25s ease}
+body{background:linear-gradient(135deg,#0f0c29,#1a1a40,#0f2027);background-size:200% 200%;animation:bgMove 8s ease infinite}
+@keyframes bgMove{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes popIn{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+.card,button{animation:popIn .45s ease both}
+.card:active,button:active{transform:scale(.95)!important}
+button{background:linear-gradient(135deg,#667eea,#764ba2)!important;color:#fff!important;border:none!important;border-radius:14px!important;box-shadow:0 6px 20px rgba(102,126,234,.45);font-weight:700}
+.card{border-radius:18px!important;box-shadow:0 8px 28px rgba(0,0,0,.35);backdrop-filter:blur(10px)}
+.card:hover{transform:translateY(-4px);box-shadow:0 14px 34px rgba(102,126,234,.5)}
+h1,h2{background:linear-gradient(90deg,#a8c0ff,#fbc2eb);-webkit-background-clip:text;background-clip:text;color:transparent}
 .track span{position:absolute;left:0;top:2px;font-size:20px;transition:left .6s ease}</style></head><body>
 <style>#featBtn{position:fixed;top:10px;right:10px;z-index:999;width:auto;padding:8px 12px}#featBox{position:fixed;top:55px;right:10px;left:10px;max-height:80vh;overflow:auto;z-index:998;text-align:left}</style><button id="featBtn" onclick="document.getElementById('featBox').classList.toggle('hidden')">📋 Features</button>
 <div id="featBox" class="hidden box">
@@ -272,9 +282,14 @@ history.push({q,chosen:a,ok:ok,timeout:a==-1,sec:Math.round((Date.now()-qStart)/
 let p=document.getElementById('popup');p.innerText=a==-1?'⏰ Time Up':ok?'✅ Correct':'❌ Wrong';
 p.style.color=ok?'#22c55e':'#ef4444';p.classList.add('show');
 setTimeout(()=>{p.classList.remove('show');idx++;nextQ()},700)}
+saveTest=function(per){let key=mode=='pyq'?'sagarPYQTests':'sagarTests';let all=JSON.parse(localStorage.getItem(key)||'[]');all.push({date:Date.now(),subject:currentSubject,score:score,total:history.length,per:per,items:history.map(h=>({q:h.q[3],subject:h.q[0],chapter:h.q[2],ok:h.ok}))});localStorage.setItem(key,JSON.stringify(all))};
 function saveTest(per){let all=JSON.parse(localStorage.getItem('sagarTests')||'[]');
 all.push({date:Date.now(),subject:currentSubject,score:score,total:history.length,per:per,items:history.map(h=>({q:h.q[3],subject:h.q[0],chapter:h.q[2],ok:h.ok}))});
 localStorage.setItem('sagarTests',JSON.stringify(all))}
+function refreshWeekly(){if(confirm('Weekly Analysis pura delete kar du?')){localStorage.removeItem('sagarTests');openAnalysis()}}
+function refreshBoard(){if(confirm('Board Test Analysis pura delete kar du?')){localStorage.removeItem('sagarPYQTests');openBoardAnalysis()}}
+let oldOpenAnalysis=openAnalysis;openAnalysis=function(){oldOpenAnalysis();document.getElementById('analysis').innerHTML+='<div style="text-align:center"><button onclick="refreshWeekly()">🔄 Refresh Analysis</button></div>'};
+function openBoardAnalysis(){show('analysis');let box=document.getElementById('analysis');let all=JSON.parse(localStorage.getItem('sagarPYQTests')||'[]');let week=all.filter(t=>Date.now()-t.date<7*24*60*60*1000);if(!week.length){box.innerHTML='<h2>📊 Board Test Analysis</h2><p>Is hafte koi Board Previous test nahi diya.</p><button onclick="show(\'home\')">⬅ Back</button> <button onclick="refreshBoard()">🔄 Refresh Analysis</button>';return}let avg=Math.round(week.reduce((a,t)=>a+t.per,0)/week.length);let bySub={};week.forEach(t=>t.items.forEach(i=>{bySub[i.subject]=bySub[i.subject]||{ok:0,total:0};bySub[i.subject].total++;if(i.ok)bySub[i.subject].ok++}));let weak={};week.forEach(t=>t.items.forEach(i=>{if(!i.ok)weak[i.chapter]=(weak[i.chapter]||0)+1}));let weakList=Object.entries(weak).sort((a,b)=>b[1]-a[1]).slice(0,5);box.innerHTML='<h2>📊 Board Test Analysis</h2><p>Is hafte '+week.length+' Board test diye, average '+avg+'%</p>'+Object.keys(bySub).map(s=>'<p>'+(T[lang].subjects[s]||s)+': '+Math.round(bySub[s].ok/bySub[s].total*100)+'% ('+bySub[s].ok+'/'+bySub[s].total+')</p>').join('')+(weakList.length?'<h3>⚠ Weak Chapters</h3>'+weakList.map(w=>'<p>'+w[0]+' - '+w[1]+' galat</p>').join(''):'')+'<button onclick="show(\'home\')">⬅ Back</button> <button onclick="refreshBoard()">🔄 Refresh Analysis</button>'}
 async function finish(){show('result');boom();let total=history.length,wrong=history.filter(h=>!h.ok&&!h.timeout).length,timeout=history.filter(h=>h.timeout).length,per=Math.round(score/total*100);
 saveTest(per);let weak=[...new Map(history.filter(h=>!h.ok).map(h=>[h.q[2],h.q])).values()];
 let qLines='';for(let i=0;i<history.length;i++){let h=history[i];let opts=h.q[4].split('|');
@@ -326,3 +341,83 @@ s.classList.remove('streakPop');void s.offsetWidth;s.classList.add('streakPop');
 document.getElementById('xpBar').style.width=(xp%100)+'%'}let youPos=0,botPos=0;
 function updateRace(){document.getElementById('you').style.left=Math.min(youPos,92)+'%';document.getElementById('bot').style.left=Math.min(botPos,92)+'%'}
 function moveRace(ok){let step=qs.length?92/qs.length:10;if(ok)youPos+=step;else botPos+=step;updateRace()}</script></body></html>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,600,1,0" rel="stylesheet">
+<style>.mi{font-family:'Material Symbols Rounded';font-size:30px;vertical-align:middle;background:linear-gradient(135deg,#667eea,#f093fb);-webkit-background-clip:text;background-clip:text;color:transparent}</style>
+<script>
+let M={'📝':'edit_note','📚':'menu_book','🤖':'smart_toy','🔥':'local_fire_department','⭐':'star','🏃':'directions_run','⏱️':'timer','⏱':'timer','✅':'check_circle','📊':'bar_chart','🌐':'language','📄':'description','🏆':'emoji_events','🎯':'target','📖':'auto_stories','🧮':'calculate','🔬':'science','🌍':'public','💡':'lightbulb','🚀':'rocket_launch','❤️':'favorite','🔄':'refresh','⬅️':'arrow_back','⬅':'arrow_back','⚠️':'warning','⚠':'warning','🎉':'celebration','👑':'crown','💎':'diamond','✨':'auto_awesome'};
+function fixIcons(){document.querySelectorAll('.card,button,h1,h2,h3,#featBtn,#featBox').forEach(e=>{for(let k in M){if(e.innerHTML.includes(k))e.innerHTML=e.innerHTML.split(k).join('<span class="mi">'+M[k]+'</span> ')}})}
+setInterval(fixIcons,700);fixIcons();
+</script>
+<script>
+T.en.subjects.Grammar="English Grammar";T.hi.subjects.Grammar="अंग्रेज़ी व्याकरण";
+let grid=document.querySelector('#home .grid');
+grid.innerHTML+='<div class="card" onclick="startSetup(\'pyq\')"><h2>📄</h2><h3>Board Previous Test</h3></div><div class="card" onclick="openBoardAnalysis()"><h2>📊</h2><h3>Board Test Analysis</h3></div>';
+let oldStartSetup=startSetup;
+startSetup=function(m){if(m!='pyq')return oldStartSetup(m);mode=m;show('setup');document.getElementById('setupTitle').innerText='Board Previous Test';document.getElementById('setupBody').innerHTML='<button onclick="beginPYQ(\'mix\')">All Subject</button><button onclick="pyqSubjects()">Subject Wise</button>'};
+function pyqSubjects(){let subs=[...new Set(PYQB.map(q=>q[0]))];document.getElementById('setupBody').innerHTML='<p>Choose Subject</p>'+subs.map(s=>`<button onclick="beginPYQ('${s}')">${T[lang].subjects[s]||s}</button>`).join('')}
+function beginPYQ(s){currentSubject=s;timePerQ=0;let pool=PYQB.filter(q=>s=='mix'||q[0]==s);if(!pool.length){document.getElementById('setupBody').innerHTML='<p>Is subject ke question abhi add nahi hue hai.</p>';return}startQuiz(shuffle([...pool]).slice(0,Math.min(30,pool.length)))}
+const PYQB=[
+["Math","Board Previous","Real Numbers","HCF of 12, 15 and 21 is?","3|6|12|21",0],
+["Math","Board Previous","Real Numbers","LCM of 6, 8 and 12 is?","12|24|48|6",1],
+["Math","Board Previous","Real Numbers","Which number is irrational?","√4|√9|√2|√16",2],
+["Math","Board Previous","Polynomials","Zeroes of x²-3x+2 are?","1,2|-1,-2|1,-2|-1,2",0],
+["Math","Board Previous","Polynomials","Sum of zeroes of 2x²-4x+6 is?","2|-2|3|-3",0],
+["Math","Board Previous","Polynomials","Product of zeroes of x²+7x+10 is?","7|10|-7|-10",1],
+["Math","Board Previous","Pair of Linear Equations","x+y=10, x-y=4, x is?","3|7|6|4",1],
+["Math","Board Previous","Pair of Linear Equations","Lines x+y=5 and 2x+2y=10 are?","Intersecting|Parallel|Coincident|Perpendicular",2],
+["Math","Board Previous","Quadratic Equations","Discriminant of x²-6x+9 is?","0|36|9|18",0],
+["Math","Board Previous","Quadratic Equations","Roots of x²-9=0 are?","3,-3|9,-9|3,3|0,9",0],
+["Math","Board Previous","Arithmetic Progressions","AP 5,9,13 ka 10th term hai?","41|45|37|49",0],
+["Math","Board Previous","Arithmetic Progressions","AP 2,4,6 ke first 10 terms ka sum hai?","100|110|90|120",1],
+["Math","Board Previous","Triangles","Triangle sides 3,4,5 hai, ye hai?","Acute|Right angled|Obtuse|Equilateral",1],
+["Math","Board Previous","Triangles","Similar triangles ke area ka ratio sides ke ratio ka hota hai?","Barabar|Square|Cube|Half",1],
+["Math","Board Previous","Coordinate Geometry","Points (2,3) aur (6,7) ka midpoint hai?","(4,5)|(8,10)|(2,2)|(3,4)",0],
+["Math","Board Previous","Coordinate Geometry","Point (-3,4) kis quadrant me hai?","I|II|III|IV",1],
+["Math","Board Previous","Trigonometry","sin60° ka value hai?","1/2|√3/2|1/√2|1",1],
+["Math","Board Previous","Trigonometry","tan30° ka value hai?","1|√3|1/√3|0",2],
+["Math","Board Previous","Trigonometry","sin²A+cos²A barabar hai?","0|1|2|tanA",1],
+["Math","Board Previous","Height and Distance","Suraj ki unchai 45° hai, tower ki parchaai 10m hai, tower ki unchai hai?","5m|10m|20m|15m",1],
+["Math","Board Previous","Circles","Circle ke bahar ke point se kitni tangents khinchi ja sakti hai?","1|2|3|Infinite",1],
+["Math","Board Previous","Circles","Tangent aur radius ke beech angle hota hai?","45°|60°|90°|180°",2],
+["Math","Board Previous","Areas Related to Circles","Radius 7cm wale circle ka area hai? pi=22/7","154 cm²|144 cm²|49 cm²|44 cm²",0],
+["Math","Board Previous","Surface Areas and Volumes","Cube ki side 5cm hai, volume hai?","25|75|125|150",2],
+["Math","Board Previous","Surface Areas and Volumes","Sphere radius r ka surface area hai?","4πr²|πr²|2πr|4/3πr³",0],
+["Math","Board Previous","Statistics","Data 3,5,5,7,9 ka mode hai?","3|5|7|9",1],
+["Math","Board Previous","Statistics","Mean 10 hai, 5 numbers ka sum hai?","15|50|5|2",1],
+["Math","Board Previous","Probability","Dice par even number aane ki probability hai?","1/6|1/3|1/2|2/3",2],
+["Math","Board Previous","Probability","52 cards me king aane ki probability hai?","1/52|1/13|4/13|1/4",1],
+["Math","Board Previous","Real Numbers","7×11×13+13 kis se divisible hai?","13|7 only|11 only|None",0]
+];
+ </script>
+ <script>
+PYQB.push(
+...mk("Science","Physics","Light",["Concave mirror ka use hota hai?|Shaving mirror|Rear view|Plane mirror|None|0","Convex mirror image hoti hai?|Virtual erect chhoti|Real inverted|Real erect|Virtual inverted|0","Lens power ka unit hai?|Dioptre|Metre|Watt|Volt|0","Myopia me image banti hai?|Retina se pehle|Retina ke peeche|Retina par|None|0","Prism light ko kitne rang me baantta hai?|7|5|3|1|0"]),
+...mk("Science","Physics","Electricity",["Ohm ka niyam hai?|V=IR|P=VI|I=VR|R=VI|0","Series me current hota hai?|Same|Alag|Zero|Double|0","Parallel me voltage hota hai?|Same|Alag|Zero|Half|0","Fuse wire kis par pighalta hai?|Low melting point|High melting point|No melting|None|0","Generator kis siddhant par hai?|Electromagnetic induction|Heating effect|Chemical effect|Light effect|0"]),
+...mk("Science","Chemistry","Chemical Reactions",["Jang lagna hai?|Oxidation|Reduction|Neutralisation|Precipitation|0","Acid + Base = ?|Salt + Water|Salt only|Water only|Gas only|0","pH 7 se kam hai?|Acidic|Basic|Neutral|None|0","Washing soda ka formula hai?|Na2CO3.10H2O|NaHCO3|NaOH|CaOCl2|0","Sabse zyada reactive metal hai?|Potassium|Iron|Copper|Gold|0"]),
+...mk("Science","Biology","Life Processes",["Photosynthesis me gas nikalti hai?|Oxygen|CO2|Nitrogen|Hydrogen|0","Insulin kahan banta hai?|Pancreas|Liver|Kidney|Heart|0","Nephron kahan hota hai?|Kidney|Lungs|Heart|Brain|0","Mendel ko kehte hai?|Father of Genetics|Father of Biology|Father of Chemistry|None|0","Ozone layer bachati hai?|UV rays se|Rain se|Heat se|Wind se|0"]),
+...mk("SST","History","Nationalism in India",["Jallianwala Bagh kab hua?|1919|1920|1930|1942|0","Non-Cooperation Movement kab shuru hua?|1920|1930|1942|1919|0","Salt March kisne kiya?|Gandhi|Nehru|Bose|Tilak|0","Quit India Movement kab hua?|1942|1930|1920|1947|0","Chauri Chaura kab hua?|1922|1919|1930|1942|0"]),
+...mk("SST","Geography","Resources and Development",["Cotton ke liye best soil hai?|Black soil|Red soil|Alluvial|Laterite|0","Rabi crop hai?|Wheat|Rice|Maize|Cotton|0","Kaziranga kis ke liye famous hai?|Rhino|Tiger|Lion|Elephant|0","Renewable resource hai?|Solar|Coal|Petroleum|Iron|0","Soil erosion ka karan hai?|Water aur wind|Planting|Terracing|Shelter belt|0"]),
+...mk("SST","Economics","Money and Credit",["RBI ka full form hai?|Reserve Bank of India|Regional Bank|Rural Bank|Reserve Board|0","Formal credit source hai?|Bank|Moneylender|Trader|Relative|0","GDP ka full form hai?|Gross Domestic Product|General Domestic Product|Gross Development Product|None|0","Tertiary sector hai?|Banking|Farming|Mining|Fishing|0","SHG madad karta hai?|Poor rural women|Rich people|Big companies|Government|0"]),
+...mk("SST","Disaster Management","Disaster Management",["Earthquake naapne ka scale hai?|Richter|Barometer|Thermometer|Rain gauge|0","Tsunami ka karan hai?|Undersea earthquake|Rain|Wind|Fire|0","Cyclone banta hai?|Sea par|Land par|Mountain par|Desert me|0","Flood ka karan hai?|Heavy rain|Drought|Fire|Earthquake only|0","Mock drill se hota hai?|Preparedness|Panic|Confusion|Delay|0"]),
+...mk("Hindi","Kshitij","Surdas",["Surdas ke pad kis bhasha me hai?|Braj|Avadhi|Khari Boli|Rajasthani|0","Ramcharitmanas ke rachayita hai?|Tulsidas|Surdas|Kabir|Rahim|0","Atmakathya ke kavi hai?|Jaishankar Prasad|Nirala|Pant|Mahadevi|0","Utsah me badal pratik hai?|Kranti ka|Shanti ka|Prem ka|Dukh ka|0","Sangatkar kya karta hai?|Gayak ka sath deta hai|Nachta hai|Likhta hai|Bajata hai|0"]),
+...mk("Hindi","Kshitij","Bal Gobin Bhagat",["Bal Gobin Bhagat kis ke bhakt the?|Kabir|Ram|Krishna|Shiv|0","Netaji ka chashma kis par tha?|Murti par|Netaji par|Captain par|Bachche par|0","Lakhnavi Andaz me lekhak kahan tha?|Train me|Ghar me|Bazaar me|School me|0","Ek Kahani Yah Bhi me pita kaise the?|Gusse wale|Shant|Hasne wale|Chup|0","Naubat Khane Me Ibadat kis par hai?|Bismillah Khan|Zakir Hussain|Ravi Shankar|None|0"]),
+...mk("Hindi","Kritika","Mata Ka Aanchal",["Mata Ka Aanchal ke lekhak hai?|Shivpujan Sahay|Premchand|Jainendra|Yashpal|0","Bhola Nath kis se darta tha?|Saanp se|Pita se|Maa se|Guru se|0","George Pancham ki naak kis ki thi?|Murti ki|Gandhi ki|Nehru ki|Rani ki|0","Sana Sana Hath Jodi me lekhika kahan gayi?|Sikkim|Kashmir|Goa|Delhi|0","Kajari kahan gayi jati hai?|Mirzapur|Banaras|Lucknow|Patna|0"]),
+...mk("Hindi","Vyakaran","Sandhi",["Vidyalaya me sandhi hai?|Dirgh|Gun|Vriddhi|Yan|0","Suryoday me sandhi hai?|Gun|Dirgh|Vriddhi|Yan|0","Deshbhakti me samas hai?|Tatpurush|Dwandwa|Bahuvrihi|Avyayibhav|0","Panchvati me samas hai?|Dwigu|Tatpurush|Dwandwa|Bahuvrihi|0","Aankh ka tara hona matlab hai?|Bahut pyara|Gussa hona|Dar jana|Bhag jana|0"]),
+...mk("Sanskrit","Shemushi","Shuchiparyavaranam",["Paryavaran ka arth hai?|Vatavaran|Jal|Vayu|Ped|0","Buddhi bal se kaisi hai?|Adhik balvati|Kam|Barabar|None|0","Vyayam kab karna chahiye?|Sarvada|Kabhi nahi|Raat me|Din me only|0","Janani ka arth hai?|Mata|Pita|Bahan|Guru|0","Vidya kya deti hai?|Vinayam|Dhanam|Balam|Yashah|0"]),
+...mk("Sanskrit","Shemushi","Sukti",["Sukti ka arth hai?|Achha kathan|Kahani|Geet|Natak|0","Kalidas ki rachna hai?|Abhigyan Shakuntalam|Ramayan|Mahabharat|Geeta|0","Satyam vada ka arth hai?|Sach bolo|Jhooth bolo|Chup raho|Dheere bolo|0","Dharmam chara ka arth hai?|Dharm palan karo|Dhan kamao|Khel khelo|So jao|0","Sanskrit ko kehte hai?|Devbhasha|Lokbhasha|Rajbhasha|Matribhasha|0"]),
+...mk("Sanskrit","Sambodhini","Subhashitani",["Subhashit ka arth hai?|Achha kathan|Bura kathan|Kahani|Geet|0","Vrikshah kya deta hai?|Phalam|Jalam|Vayum|Sarvam|3","Surya kya deta hai?|Prakasham|Jalam|Phalam|Chhayam|0","Nadi kya deti hai?|Jalam|Phalam|Chhayam|Prakasham|0","Manushya ko raksha karni chahiye?|Prakriti ki|Dhan ki only|Ghar ki only|Gaon ki only|0"]),
+...mk("Sanskrit","Vyakaran","Sandhi",["Vidya + Alaya = ?|Vidyalaya|Vidyala|Vidyalay|Vidyale|0","Mahesh me sandhi hai?|Gun|Dirgh|Vriddhi|Yan|0","Ramah prathama ekvachan hai?|Ramah|Ramam|Ramasya|Rame|0","Pathati kis lakar me hai?|Lat|Lang|Lrit|Lot|0","Karta karak ki vibhakti hai?|Prathama|Dwitiya|Tritiya|Chaturthi|0"]),
+...mk("English","First Flight","A Letter to God",["Lencho wrote letter to?|God|Postmaster|Wife|Friend|0","Nelson Mandela became president in?|1994|1990|1999|1980|0","Anne Frank diary name was?|Kitty|Daisy|Rose|Lily|0","Coorg is famous for?|Coffee|Tea|Rice|Wheat|0","Valli age was?|8 years|10 years|12 years|6 years|0"]),
+...mk("English","First Flight","Dust of Snow",["Dust of Snow poet is?|Robert Frost|Wordsworth|Shelley|Keats|0","Fire stands for?|Desire|Hatred|Love|Peace|0","Tiger is in?|Zoo|Forest|Home|Circus|0","Fog comes like?|Cat|Dog|Bird|Horse|0","Custard was a?|Dragon|Cat|Dog|Mouse|0"]),
+...mk("English","Footprints","A Triumph of Surgery",["Tricki was a?|Dog|Cat|Horse|Cow|0","Hari Singh was a?|Thief|Teacher|Doctor|Writer|0","Griffin became?|Invisible|Rich|Famous|Doctor|0","Matilda lost her?|Necklace|Ring|Bag|Money|0","Bholi real name was?|Sulekha|Radha|Meena|Geeta|0"]),
+...mk("English","Footprints","Mijbil the Otter",["Mijbil was an?|Otter|Dog|Cat|Bird|0","Ausable was a?|Spy|Teacher|Doctor|Writer|0","Horace Danby was a?|Thief|Doctor|Teacher|Writer|0","Ebright was interested in?|Butterflies|Birds|Fish|Plants|0","Think Tank was ruler of?|Mars|Earth|Moon|Venus|0"]),
+...mk("Grammar","Grammar","Tenses",["He ___ to school daily|goes|go|gone|going|0","She ___ a song now|is singing|sing yesterday|sang tomorrow|sings yesterday|0","They ___ cricket yesterday|played|play tomorrow|plays|playing now|0","I ___ him tomorrow|will meet|met yesterday|meet yesterday|meeting yesterday|0","She has ___ her work|done|do|did|does|0"]),
+...mk("Grammar","Grammar","Articles",["___ honest man is respected|An|A|The|No article|0","Sun rises in ___ east|the|a|an|none|0","He is ___ engineer|an|a|the|none|0","___ Ganga is a holy river|The|A|An|None|0","I saw ___ elephant|an|a|the|none|0"]),
+...mk("Grammar","Grammar","Prepositions",["Cat is ___ the table|under|at|by|for|0","He is good ___ English|at|in|on|for|0","She was born ___ 2010|in|on|at|by|0","Train arrived ___ 5 pm|at|in|on|by|0","He divided sweets ___ two boys|between|among|in|on|0"]),
+...mk("Grammar","Grammar","Voice and Narration",["Passive of Ram eats mango is?|Mango is eaten by Ram|Mango was eaten|Ram is eaten|None|0","He said I am busy, indirect hai?|He said he was busy|He said I was busy|He says busy|None|0","You ___ obey parents|should|may|can|might|0","___ I come in sir?|May|Should|Must|Will|0","Passive of She writes a letter is?|A letter is written by her|A letter was written|She is written|None|0"]),
+...mk("HomeScience","Nutrition","Nutrition",["Vitamin D milta hai?|Sunlight se|Milk se only|Rice se|Dal se|0","Iron ki kami se hota hai?|Anaemia|Night blindness|Scurvy|Rickets|0","Vitamin C ki kami se hota hai?|Scurvy|Rickets|Anaemia|Goitre|0","Iodine ki kami se hota hai?|Goitre|Scurvy|Rickets|Anaemia|0","Protein ka kaam hai?|Growth and repair|Energy only|Warmth|Digestion only|0"]),
+...mk("HomeScience","Nutrition","Food",["Milk rich hai?|Calcium me|Iron me|Vitamin C me|Fibre me|0","Citrus fruits rich hai?|Vitamin C me|Vitamin D me|Iron me|Calcium me|0","Carrot rich hai?|Vitamin A me|Vitamin C me|Vitamin D me|Iron me|0","Dal rich hai?|Protein me|Fat me|Vitamin C me|Water me|0","Balanced diet me hota hai?|All nutrients sahi matra me|Only protein|Only fat|Only carbohydrate|0"]),
+...mk("HomeScience","Textiles","Textiles",["Cotton fibre aata hai?|Cotton plant se|Silkworm se|Sheep se|Jute se|0","Wool milta hai?|Sheep se|Silkworm se|Cotton se|Jute se|0","Silk milta hai?|Silkworm se|Sheep se|Cotton se|Jute se|0","Synthetic fibre hai?|Nylon|Cotton|Silk|Wool|0","Summer ke liye best hai?|Cotton|Wool|Silk|Nylon|0"]),
+...mk("HomeScience","Health","Health and Hygiene",["ORS diya jata hai?|Diarrhoea me|Fever me|Cold me|Cough me|0","Malaria failta hai?|Mosquito se|Housefly se|Rat se|Dog se|0","BCG bachata hai?|TB se|Polio se|Measles se|Hepatitis se|0","Food preserve hota hai?|Drying se|Frying se|Boiling se only|None|0","Pasteurisation hota hai?|Milk ka|Rice ka|Wheat ka|Oil ka|0"])
+);
+ </script>
